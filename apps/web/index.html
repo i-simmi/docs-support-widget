@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Kestrel Cycle Works</title>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- The widget is added to any page with one script tag. data-api is empty because this demo serves the API from the same origin. -->
+    <script src="/widget.js" data-api="" data-title="Kestrel help" data-vite-ignore defer></script>
   </body>
 </html>
