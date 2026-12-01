@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: docs-support-widget:local
+    ports:
+      - "8787:8787"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - handoffs:/data
+    restart: unless-stopped
+
+volumes:
+  handoffs:
