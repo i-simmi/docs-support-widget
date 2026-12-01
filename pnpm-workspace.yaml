@@ -5,3 +5,5 @@ minimumReleaseAgeExclude:
   - "@anthropic-ai/sdk@1.15.0"
 allowBuilds:
   esbuild: true
+  onnxruntime-node: true
+  protobufjs: true
