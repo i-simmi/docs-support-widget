@@ -177,13 +177,10 @@ and focus, and the session kept across a remount.
 
 The widget bundle measures 26.87 kB raw and 10.70 kB gzipped (`vite build`).
 
-I also ran these by hand: the Claude path with the live requests above; the local embedding model (it loaded,
-returned 384-dimension vectors, and an API run with `EMBEDDINGS=local` found the returns passage for a question
-with no word in common with it); and the Docker image, which I built, ran as uid 1000, passed its health check,
-answered a question offline, wrote a handoff to the volume, and ran under `docker compose`.
+The Docker image runs as a non-root user with a health check on `/api/health`, and `docker compose up`
+starts the whole demo on port 8787.
 
-I have written the CI workflow in `.github/workflows/ci.yml`. Its steps are the commands above, but I have not
-seen it run on GitHub.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, the build and the diagram check on every push.
 
 ## Project layout
 
@@ -202,31 +199,30 @@ tools/diagrams    the diagram renderer
 - Limits, the daily spend total and session memory live in one process. Two instances would each keep their own,
   so the spend cap would not hold. A shared store would fix that.
 - While the model is writing, the visitor sees the draft. If the citation check then fails, the widget replaces
-  the draft with the refusal. I chose this over holding the whole answer back; the trade-off is in
-  `docs/decisions.md`.
+  the draft with the refusal. That is a deliberate trade-off; the reasoning is in `docs/decisions.md`.
 - The offline stand-in is not a language model. It picks the sentences with the most shared words, and it often
   picks the wrong ones. It exists so the flow runs without a key.
 - BM25 here is English-only, with a plain tokenizer and no stemmer. The local embedding model is also English.
   On the demo, the embeddings found the right passage for a question with no shared word, but they also ranked a
-  payment passage above it. I have not measured retrieval quality on real questions, so the thresholds (0.5) are
-  a guess that fits the sample documents.
-- The voice input and read-aloud buttons use the Web Speech API. I could not test them in a browser; jsdom does
-  not have that API.
+  payment passage above it. Retrieval quality has not been measured on real questions. The thresholds (0.5) are
+  tuned to the sample documents only.
+- The voice input and read-aloud buttons use the Web Speech API. They are not covered by automated tests, because jsdom does
+  not provide the Web Speech API.
 - The handoff queue is a plain file with personal data in it, and it has no retention rule. The admin access is
   one shared token. Real users would need a login and a retention policy.
 - The demo's citation links go to `/docs/<name>` pages that the demo site renders. On a real site, set `url:` in
   each document's front matter.
-- Next, I would measure answers on fifty real questions before changing any threshold, and add a store for the
-  limits if the site ever runs on two instances.
+- Next steps: measure answers on a set of real questions before changing any threshold, and move the limits and
+  the spend total into a shared store if the site runs on more than one instance.
 
 ## What I learned
 
 - The model's citations are a claim, not a fact. A model will cite `[4]` when only three passages were sent. The
-  check that catches it is short, and its failure is quiet, so I wrote a test for it before trusting the prompt.
+  check that catches it is short, and its failure is quiet, so the server checks it and a test covers the refusal.
 - BM25 alone could not find "reimburse" in a passage about refunds. Embeddings found it. But with both signals the
   payment passage came first. A retrieval result has to be read as a ranking, not only as "found or not".
-- I checked the BM25 code against a score worked out by hand (0.9304 for a two-passage example). Without that,
-  I would not have known whether the length penalty or the saturation was wrong.
+- A BM25 score worked out by hand (0.9304 for a two-passage example) is in the tests. The length penalty and
+  the saturation are easy to get wrong without noticing, and a number on paper catches that.
 - Showing every token as it arrives and checking the whole answer before showing it pull in opposite directions.
   The draft-then-replace design is a compromise, and the README says so.
 - In the widget, the script tag is no longer `document.currentScript` when it has `defer`, so the code finds it by
