@@ -7,3 +7,5 @@ export { slugify } from "./slug.ts";
 export { parseDocument } from "./document.ts";
 export { chunkDocument, chunkDocuments, type ChunkOptions } from "./chunker.ts";
 export { loadDocuments } from "./loader.ts";
+export { Bm25Index, type Bm25Hit, type Bm25Options, type IndexedText } from "./bm25.ts";
+export { tokenize } from "./tokenize.ts";
