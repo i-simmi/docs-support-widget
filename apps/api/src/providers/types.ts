@@ -26,5 +26,9 @@ export interface AnswerProvider {
   readonly price: Price | null;
   answer(request: AnswerRequest): Promise<AnswerResult>;
   /** Turns a follow-up into a standalone search query. */
-  rewrite(question: string, history: readonly Turn[], signal: AbortSignal): Promise<{ query: string; usage: TokenUsage }>;
+  rewrite(
+    question: string,
+    history: readonly Turn[],
+    signal: AbortSignal,
+  ): Promise<{ query: string; usage: TokenUsage }>;
 }

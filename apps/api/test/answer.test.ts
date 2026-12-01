@@ -68,9 +68,7 @@ describe("answerQuestion", () => {
     const result = await answerQuestion(deps, { question: "refunds and shipping costs" }, signal);
     expect(result.refused).toBe(false);
     expect(result.answer).toBe("Shipping is free above 50 pounds. [1] Refunds take five working days. [2]");
-    expect(result.citations.map((c) => c.id)).toEqual(
-      expect.arrayContaining(["shipping#costs"]),
-    );
+    expect(result.citations.map((c) => c.id)).toEqual(expect.arrayContaining(["shipping#costs"]));
     expect(result.citations).toHaveLength(2);
     expect(result.citations[0]?.url).toMatch(/^\/docs\//);
   });
@@ -103,7 +101,9 @@ describe("answerQuestion", () => {
   it("refuses to start a call once the daily cap is used up", async () => {
     const provider = new ScriptedProvider(answerWith("Refunds take five working days. [1]"));
     const { deps, signal } = await setup(provider, 0);
-    await expect(answerQuestion(deps, { question: "How long do refunds take?" }, signal)).rejects.toMatchObject({
+    await expect(
+      answerQuestion(deps, { question: "How long do refunds take?" }, signal),
+    ).rejects.toMatchObject({
       code: "daily_spend_cap",
     });
     expect(provider.answerRequests).toHaveLength(0);

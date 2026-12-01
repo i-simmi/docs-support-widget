@@ -23,7 +23,9 @@ export function cosine(a: readonly number[], b: readonly number[]): number {
 // A linear scan. Fine for the few thousand passages a small site has; an ANN index would
 // be the next step if a corpus grew well past that.
 export class VectorIndex {
-  constructor(private readonly entries: ReadonlyArray<{ readonly id: string; readonly vector: readonly number[] }>) {}
+  constructor(
+    private readonly entries: ReadonlyArray<{ readonly id: string; readonly vector: readonly number[] }>,
+  ) {}
 
   search(query: readonly number[], limit: number): Array<{ id: string; similarity: number }> {
     return this.entries

@@ -38,7 +38,11 @@ export class RateLimitedError extends AppError {
 
 export class SpendCapError extends AppError {
   constructor() {
-    super(429, "daily_spend_cap", "The daily answer budget is used up. Please try again tomorrow, or talk to a person.");
+    super(
+      429,
+      "daily_spend_cap",
+      "The daily answer budget is used up. Please try again tomorrow, or talk to a person.",
+    );
   }
 }
 

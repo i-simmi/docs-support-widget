@@ -48,7 +48,9 @@ export class Retriever {
     // Each chunk is embedded once here, so a question only costs one query embedding.
     let vectors: VectorIndex | null = null;
     if (options.embedder) {
-      const embedded = await options.embedder.embed(chunks.map((c) => `${c.headingPath.join(" ")}\n${c.text}`));
+      const embedded = await options.embedder.embed(
+        chunks.map((c) => `${c.headingPath.join(" ")}\n${c.text}`),
+      );
       vectors = new VectorIndex(chunks.map((c, i) => ({ id: c.id, vector: embedded[i] ?? [] })));
     }
     return new Retriever(
@@ -89,7 +91,12 @@ export class Retriever {
     for (const { id, score } of reciprocalRankFusion(rankings).slice(0, topK)) {
       const chunk = this.chunks.get(id);
       if (chunk) {
-        passages.push({ chunk, fusedScore: score, lexicalScore: lexicalScores.get(id) ?? 0, similarity: similarities.get(id) });
+        passages.push({
+          chunk,
+          fusedScore: score,
+          lexicalScore: lexicalScores.get(id) ?? 0,
+          similarity: similarities.get(id),
+        });
       }
     }
     return { found: true, passages, bestLexicalScore, bestSimilarity };

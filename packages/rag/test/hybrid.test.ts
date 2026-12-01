@@ -6,22 +6,32 @@ import type { Chunk } from "../src/types.ts";
 
 // Synonyms share an axis, so the vector path can match a passage with no shared word, offline.
 const CONCEPTS: Record<string, number> = {
-  refund: 0, refunds: 0, reimburse: 0, "money-back": 0,
-  shipping: 1, ship: 1, delivery: 1, post: 1,
-  hours: 2, open: 2, closing: 2,
+  refund: 0,
+  refunds: 0,
+  reimburse: 0,
+  "money-back": 0,
+  shipping: 1,
+  ship: 1,
+  delivery: 1,
+  post: 1,
+  hours: 2,
+  open: 2,
+  closing: 2,
 };
 
 class ConceptEmbedder implements Embedder {
   readonly name = "test:concepts";
   embed(texts: readonly string[]): Promise<number[][]> {
-    return Promise.resolve(texts.map((text) => {
-      const vector = new Array<number>(3).fill(0);
-      for (const word of text.toLowerCase().split(/[^a-z-]+/)) {
-        const axis = CONCEPTS[word];
-        if (axis !== undefined) vector[axis] = (vector[axis] ?? 0) + 1;
-      }
-      return vector;
-    }));
+    return Promise.resolve(
+      texts.map((text) => {
+        const vector = new Array<number>(3).fill(0);
+        for (const word of text.toLowerCase().split(/[^a-z-]+/)) {
+          const axis = CONCEPTS[word];
+          if (axis !== undefined) vector[axis] = (vector[axis] ?? 0) + 1;
+        }
+        return vector;
+      }),
+    );
   }
 }
 
@@ -43,7 +53,10 @@ const corpus: Chunk[] = [
 describe("reciprocalRankFusion", () => {
   it("scores each id by 1 / (k + rank) summed over the lists", () => {
     // a is rank 1 in the first list and rank 2 in the second: 1/61 + 1/62.
-    const fused = reciprocalRankFusion([["a", "b", "c"], ["c", "a", "d"]]);
+    const fused = reciprocalRankFusion([
+      ["a", "b", "c"],
+      ["c", "a", "d"],
+    ]);
     const a = fused.find((f) => f.id === "a")?.score ?? 0;
     expect(a).toBeCloseTo(1 / 61 + 1 / 62, 10);
     expect(fused.map((f) => f.id)).toEqual(["a", "c", "b", "d"]);
@@ -51,7 +64,10 @@ describe("reciprocalRankFusion", () => {
 
   it("uses positions only, so ties in position give the same order every time", () => {
     // Only positions are used, so the same ranking gives the same fused order.
-    const first = reciprocalRankFusion([["x", "y"], ["y", "x"]]);
+    const first = reciprocalRankFusion([
+      ["x", "y"],
+      ["y", "x"],
+    ]);
     expect(first.map((f) => f.id)).toEqual(["x", "y"]);
   });
 });

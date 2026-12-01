@@ -7,10 +7,24 @@ import type { AnswerProvider, AnswerRequest, AnswerResult } from "./types.ts";
 // That is enough to run the whole flow, citations included, without a model.
 const SENTENCES_PER_PASSAGE = 2;
 const MAX_SENTENCES = 4;
-const FOLLOW_UP_WORDS = new Set(["it", "its", "that", "this", "they", "them", "those", "there", "also", "else"]);
+const FOLLOW_UP_WORDS = new Set([
+  "it",
+  "its",
+  "that",
+  "this",
+  "they",
+  "them",
+  "those",
+  "there",
+  "also",
+  "else",
+]);
 
 function splitSentences(text: string): string[] {
-  return text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 0);
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 }
 
 function sharedWords(sentence: string, questionTerms: ReadonlySet<string>): number {

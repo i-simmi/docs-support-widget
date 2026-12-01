@@ -18,7 +18,10 @@ describe("slugify", () => {
 
 describe("parseDocument", () => {
   it("takes title and url from front matter and removes the front matter from the body", () => {
-    const parsed = parseDocument("returns-policy.md", "---\ntitle: Returns policy\nurl: /returns\n---\n\nHello");
+    const parsed = parseDocument(
+      "returns-policy.md",
+      "---\ntitle: Returns policy\nurl: /returns\n---\n\nHello",
+    );
     expect(parsed).toEqual({ id: "returns-policy", title: "Returns policy", url: "/returns", text: "Hello" });
   });
 
@@ -72,7 +75,9 @@ describe("chunkDocument", () => {
     const chunks = chunkDocument(doc(`# Long\n\n${body}`), { maxChars: 300, overlapChars: 40 });
     expect(chunks.length).toBeGreaterThan(1);
     for (const chunk of chunks) expect(chunk.text.length).toBeLessThanOrEqual(300);
-    expect(chunks.map((c) => c.id)).toEqual(chunks.map((_, i) => (i === 0 ? "shop#long" : `shop#long-${i + 1}`)));
+    expect(chunks.map((c) => c.id)).toEqual(
+      chunks.map((_, i) => (i === 0 ? "shop#long" : `shop#long-${i + 1}`)),
+    );
   });
 
   it("repeats the end of one passage at the start of the next", () => {

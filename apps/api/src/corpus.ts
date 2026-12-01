@@ -35,7 +35,9 @@ export async function loadSnapshot(options: LoadOptions): Promise<Snapshot> {
     minLexicalScore: options.minLexicalScore,
     minSimilarity: options.minSimilarity,
   });
-  const site = siteSchema.parse(JSON.parse(await readFile(path.join(options.knowledgeDir, "site.json"), "utf8")));
+  const site = siteSchema.parse(
+    JSON.parse(await readFile(path.join(options.knowledgeDir, "site.json"), "utf8")),
+  );
   return { retriever, site, documentCount: docs.length, chunkCount: chunks.length, loadedAt: new Date() };
 }
 

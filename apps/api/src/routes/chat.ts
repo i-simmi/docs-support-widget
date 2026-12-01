@@ -64,7 +64,9 @@ export function chatRoutes(deps: AppDeps): Hono<AppEnv> {
           {
             ...request,
             onToken: (text) => {
-              pending = pending.then(() => stream.writeSSE({ event: "token", data: JSON.stringify({ text }) }));
+              pending = pending.then(() =>
+                stream.writeSSE({ event: "token", data: JSON.stringify({ text }) }),
+              );
             },
           },
           c.req.raw.signal,

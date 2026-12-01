@@ -72,7 +72,11 @@ function citationFor(passage: Passage): Citation {
  * The answer flow: rewrite a follow-up, retrieve, refuse without a model call when nothing
  * clears the threshold, ask the model, then check every citation before the answer is sent.
  */
-export async function answerQuestion(deps: AnswerDeps, input: AnswerInput, signal: AbortSignal): Promise<ChatResult> {
+export async function answerQuestion(
+  deps: AnswerDeps,
+  input: AnswerInput,
+  signal: AbortSignal,
+): Promise<ChatResult> {
   if (deps.spend.exhausted) throw new SpendCapError();
 
   const { provider } = deps;
@@ -99,7 +103,8 @@ export async function answerQuestion(deps: AnswerDeps, input: AnswerInput, signa
   if (answer.text.trim() === NOT_ANSWERABLE) {
     return conclude(deps, input, { text: NO_PASSAGE_TEXT, citations: [], usage });
   }
-  const check = answer.stopReason === "end_turn" ? checkCitations(answer.text, retrieval.passages.length) : null;
+  const check =
+    answer.stopReason === "end_turn" ? checkCitations(answer.text, retrieval.passages.length) : null;
   if (!check?.ok) {
     deps.logger.warn(
       { reason: check?.reason ?? answer.stopReason, passages: retrieval.passages.length },
@@ -132,7 +137,8 @@ function conclude(deps: AnswerDeps, input: AnswerInput, outcome: Outcome): ChatR
     provider: deps.provider.name,
     model: deps.provider.model,
   };
-  if (input.sessionId) deps.memory.append(input.sessionId, { question: input.question, answer: outcome.text });
+  if (input.sessionId)
+    deps.memory.append(input.sessionId, { question: input.question, answer: outcome.text });
   deps.spend.record(result.usage.costUsd);
   return result;
 }

@@ -18,7 +18,10 @@ export function checkCitations(text: string, passageCount: number): CitationChec
   const passageNumbers: number[] = [];
   for (const n of found) if (!passageNumbers.includes(n)) passageNumbers.push(n);
   const renumber = new Map(passageNumbers.map((n, i) => [n, i + 1] as const));
-  const rewritten = text.replace(MARKER, (_match, digits: string) => `[${renumber.get(Number(digits)) ?? 0}]`);
+  const rewritten = text.replace(
+    MARKER,
+    (_match, digits: string) => `[${renumber.get(Number(digits)) ?? 0}]`,
+  );
   return { ok: true, text: rewritten, passageNumbers };
 }
 

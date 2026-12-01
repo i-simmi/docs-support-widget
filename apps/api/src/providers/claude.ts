@@ -68,7 +68,10 @@ export class ClaudeProvider implements AnswerProvider {
         },
         { signal },
       );
-      if (onToken) stream.on("text", (delta) => { onToken(delta); });
+      if (onToken)
+        stream.on("text", (delta) => {
+          onToken(delta);
+        });
       const message = await stream.finalMessage();
       return {
         text: message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join(""),
@@ -98,9 +101,14 @@ export class ClaudeProvider implements AnswerProvider {
         },
         { signal },
       );
-      const query = message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
+      const query = message.content
+        .flatMap((b) => (b.type === "text" ? [b.text] : []))
+        .join("")
+        .trim();
       const usage = { inputTokens: message.usage.input_tokens, outputTokens: message.usage.output_tokens };
-      return message.stop_reason === "end_turn" && query.length > 0 ? { query, usage } : { ...fallback, usage };
+      return message.stop_reason === "end_turn" && query.length > 0
+        ? { query, usage }
+        : { ...fallback, usage };
     } catch (err) {
       if (err instanceof Anthropic.APIError) throw new UpstreamError();
       throw err;

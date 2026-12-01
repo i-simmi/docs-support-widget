@@ -3,7 +3,9 @@
 // (unbounded) and cosine values (-1 to 1) can be merged without normalising either.
 const RRF_K = 60;
 
-export function reciprocalRankFusion(rankings: readonly (readonly string[])[]): Array<{ id: string; score: number }> {
+export function reciprocalRankFusion(
+  rankings: readonly (readonly string[])[],
+): Array<{ id: string; score: number }> {
   const scores = new Map<string, number>();
   for (const ranking of rankings) {
     ranking.forEach((id, index) => {

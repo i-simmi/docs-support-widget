@@ -56,11 +56,19 @@ async function main(): Promise<void> {
   const shutdown = (signal: string): void => {
     logger.info({ signal }, "shutting down");
     // Stop accepting connections; give in-flight answers a short grace period before exiting.
-    server.close(() => { process.exit(0); });
-    setTimeout(() => { process.exit(1); }, SHUTDOWN_GRACE_MS).unref();
+    server.close(() => {
+      process.exit(0);
+    });
+    setTimeout(() => {
+      process.exit(1);
+    }, SHUTDOWN_GRACE_MS).unref();
   };
-  process.once("SIGTERM", () => { shutdown("SIGTERM"); });
-  process.once("SIGINT", () => { shutdown("SIGINT"); });
+  process.once("SIGTERM", () => {
+    shutdown("SIGTERM");
+  });
+  process.once("SIGINT", () => {
+    shutdown("SIGINT");
+  });
 }
 
 main().catch((err: unknown) => {

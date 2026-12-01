@@ -4,7 +4,12 @@ import { tokenize } from "../src/tokenize.ts";
 
 describe("tokenize", () => {
   it("lowercases, removes accents and stop words, and folds plural s", () => {
-    expect(tokenize("What is the Refund window for Café bikes?")).toEqual(["refund", "window", "cafe", "bike"]);
+    expect(tokenize("What is the Refund window for Café bikes?")).toEqual([
+      "refund",
+      "window",
+      "cafe",
+      "bike",
+    ]);
   });
 
   it("keeps words that end in ss and short words", () => {

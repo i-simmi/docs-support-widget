@@ -22,7 +22,14 @@ describe("checkCitations", () => {
 });
 
 describe("chunkTitle", () => {
-  const chunk = (docTitle: string, headingPath: string[]) => ({ docTitle, headingPath, id: "x", docId: "x", url: "/x", text: "" });
+  const chunk = (docTitle: string, headingPath: string[]) => ({
+    docTitle,
+    headingPath,
+    id: "x",
+    docId: "x",
+    url: "/x",
+    text: "",
+  });
 
   it("does not repeat the document title when the first heading is the same", () => {
     expect(chunkTitle(chunk("Returns", ["Returns", "Refund window"]))).toBe("Returns: Refund window");
@@ -42,13 +49,17 @@ describe("loadConfig", () => {
   });
 
   it("names every bad value in one message", () => {
-    expect(() => loadConfig({ PORT: "eighty", ANTHROPIC_MODEL: "gpt-9" })).toThrow(/PORT[\s\S]*ANTHROPIC_MODEL/);
+    expect(() => loadConfig({ PORT: "eighty", ANTHROPIC_MODEL: "gpt-9" })).toThrow(
+      /PORT[\s\S]*ANTHROPIC_MODEL/,
+    );
   });
 });
 
 describe("costUsd", () => {
   it("prices input and output tokens per million", () => {
-    expect(costUsd(MODEL_PRICES["claude-opus-5-5"], { inputTokens: 1_000_000, outputTokens: 1_000_000 })).toBe(24);
+    expect(
+      costUsd(MODEL_PRICES["claude-opus-5-5"], { inputTokens: 1_000_000, outputTokens: 1_000_000 }),
+    ).toBe(24);
   });
 
   it("is zero without a price", () => {

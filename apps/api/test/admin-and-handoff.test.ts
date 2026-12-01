@@ -5,7 +5,11 @@ import { createTestApp, jsonRequest } from "./helpers.ts";
 import type { AnswerResult } from "../src/providers/types.ts";
 
 const TOKEN = "a-token-of-at-least-16-chars";
-const noModel = (): AnswerResult => ({ text: "", stopReason: "end_turn", usage: { inputTokens: 0, outputTokens: 0 } });
+const noModel = (): AnswerResult => ({
+  text: "",
+  stopReason: "end_turn",
+  usage: { inputTokens: 0, outputTokens: 0 },
+});
 const validHandoff = {
   name: "Ada",
   email: "ada@example.com",

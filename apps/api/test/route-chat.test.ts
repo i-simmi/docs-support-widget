@@ -136,7 +136,9 @@ describe("POST /api/chat (stream: true)", () => {
     );
     expect(res.headers.get("content-type")).toMatch(/text\/event-stream/);
     const events = parseSse(await res.text());
-    const tokens = events.filter((e) => e.event === "token").map((e) => (JSON.parse(e.data) as { text: string }).text);
+    const tokens = events
+      .filter((e) => e.event === "token")
+      .map((e) => (JSON.parse(e.data) as { text: string }).text);
     const done = events.filter((e) => e.event === "done");
     expect(tokens.length).toBeGreaterThan(0);
     expect(events.at(-1)?.event).toBe("done");
