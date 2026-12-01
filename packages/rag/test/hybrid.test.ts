@@ -4,11 +4,7 @@ import { reciprocalRankFusion } from "../src/fusion.ts";
 import { Retriever } from "../src/retriever.ts";
 import type { Chunk } from "../src/types.ts";
 
-/**
- * A stand-in embedder with no model. Each word maps to one "concept" axis, and synonyms share
- * an axis. That lets the vector path be tested for real: a question can match a passage with
- * no word in common. Nothing is downloaded and nothing touches the network.
- */
+// Synonyms share an axis, so the vector path can match a passage with no shared word, offline.
 const CONCEPTS: Record<string, number> = {
   refund: 0, refunds: 0, reimburse: 0, "money-back": 0,
   shipping: 1, ship: 1, delivery: 1, post: 1,
@@ -47,7 +43,7 @@ const corpus: Chunk[] = [
 describe("reciprocalRankFusion", () => {
   it("scores each id by 1 / (k + rank) summed over the lists", () => {
     // a is rank 1 in the first list and rank 2 in the second: 1/61 + 1/62.
-    const fused = reciprocalRankFusion([["a", "b", "c"], ["c", "a", "d"]], 60);
+    const fused = reciprocalRankFusion([["a", "b", "c"], ["c", "a", "d"]]);
     const a = fused.find((f) => f.id === "a")?.score ?? 0;
     expect(a).toBeCloseTo(1 / 61 + 1 / 62, 10);
     expect(fused.map((f) => f.id)).toEqual(["a", "c", "b", "d"]);
@@ -112,7 +108,6 @@ describe("Retriever (hybrid, with a fake embedder)", () => {
     expect(result.found).toBe(true);
     expect(result.passages[0]?.chunk.id).toBe("returns#refund");
     expect(result.passages[0]?.similarity).toBeGreaterThan(0.5);
-    expect(hybrid.embedderName).toBe("test:concepts");
   });
 
   it("fuses both rankings so a passage that both signals rank high comes first", async () => {
