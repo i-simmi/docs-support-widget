@@ -119,6 +119,14 @@ describe("POST /api/chat (JSON)", () => {
     expect(text).not.toContain("/srv/secret");
   });
 
+  it("allows cross-origin reads only from the configured origins", async () => {
+    const { app } = await createTestApp(good, { CORS_ORIGINS: "https://shop.example" });
+    const allowed = await app.request("/api/health", { headers: { origin: "https://shop.example" } });
+    expect(allowed.headers.get("access-control-allow-origin")).toBe("https://shop.example");
+    const other = await app.request("/api/health", { headers: { origin: "https://evil.example" } });
+    expect(other.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
   it("sends security headers", async () => {
     const { app } = await createTestApp(good);
     const res = await app.request("/api/health");

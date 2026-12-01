@@ -48,6 +48,12 @@ describe("loadConfig", () => {
     expect(config.DAILY_SPEND_CAP_USD).toBe(1);
   });
 
+  it("treats an empty value as not set, so a blank line in .env is harmless", () => {
+    const config = loadConfig({ ADMIN_TOKEN: "", ANTHROPIC_API_KEY: "" });
+    expect(config.ADMIN_TOKEN).toBeUndefined();
+    expect(config.ANTHROPIC_API_KEY).toBeUndefined();
+  });
+
   it("names every bad value in one message", () => {
     expect(() => loadConfig({ PORT: "eighty", ANTHROPIC_MODEL: "gpt-9" })).toThrow(
       /PORT[\s\S]*ANTHROPIC_MODEL/,
