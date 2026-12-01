@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import path from "node:path";
 import type { Logger } from "pino";
 import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
@@ -7,6 +8,7 @@ import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 import { timeout } from "hono/timeout";
 import { bodyLimit } from "hono/body-limit";
+import { serveStatic } from "@hono/node-server/serve-static";
 import type { Config } from "./config.ts";
 import type { Corpus } from "./corpus.ts";
 import { AppError, PayloadTooLargeError } from "./errors.ts";
@@ -31,6 +33,9 @@ export interface AppDeps {
   readonly limiter: RateLimiter;
   readonly handoffs: HandoffStore;
 }
+
+// serveStatic resolves its root against the working directory, so absolute config paths are made relative to it.
+const relative = (absolute: string): string => path.relative(process.cwd(), path.dirname(absolute));
 
 const digest = (value: string): Buffer => createHash("sha256").update(value).digest();
 
@@ -92,6 +97,25 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.route("/api", chatRoutes(deps));
   app.route("/api", handoffRoutes(deps));
   app.route("/api/admin", adminRoutes(deps, requireAdmin(config.ADMIN_TOKEN)));
+  // The widget script and, when built, the demo site are served from the same process,
+  // so one container and one port are enough for the demo.
+  app.get(
+    "/widget.js",
+    serveStatic({ root: relative(config.WIDGET_FILE), path: path.basename(config.WIDGET_FILE) }),
+  );
+  if (config.WEB_DIST) {
+    const webRoot = path.relative(process.cwd(), config.WEB_DIST);
+    // serveStatic is typed for a plain path, so its handlers do not accept a wildcard route's context
+    // without a complaint from the type checker. The calls are correct; the directive is limited to them.
+    /* eslint-disable @typescript-eslint/no-unsafe-argument */
+    const files = serveStatic<AppEnv>({ root: webRoot });
+    const index = serveStatic<AppEnv>({ root: webRoot, path: "index.html" });
+    app.use("*", (c, next) => (c.req.path.startsWith("/api/") ? next() : files(c, next)));
+    app.use("*", (c, next) =>
+      c.req.path.startsWith("/api/") || c.req.method !== "GET" ? next() : index(c, next),
+    );
+    /* eslint-enable @typescript-eslint/no-unsafe-argument */
+  }
 
   app.notFound((c) => c.json({ error: { code: "not_found", message: "No such route." } }, 404));
   app.onError((err, c) => {
