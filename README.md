@@ -224,7 +224,7 @@ tools/diagrams    the diagram renderer
 - A BM25 score worked out by hand (0.9304 for a two-passage example) is in the tests. The length penalty and
   the saturation are easy to get wrong without noticing, and a number on paper catches that.
 - Showing every token as it arrives and checking the whole answer before showing it pull in opposite directions.
-  The draft-then-replace design is a compromise, and the README says so.
+  The draft-then-replace design is the compromise I settled on.
 - In the widget, the script tag is no longer `document.currentScript` when it has `defer`, so the code finds it by
   its file name. `sessionStorage` can also throw in private windows, so every access is wrapped.
 
